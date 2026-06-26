@@ -1,0 +1,4 @@
+name: employee-attrition-infra
+runtime:
+  name: python
+description: Pulumi infrastructure for the employee attrition prediction app

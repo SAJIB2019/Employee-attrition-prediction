@@ -1,0 +1,16 @@
+setuptools
+ruff
+numpy
+pandas
+dvc
+matplotlib
+seaborn
+scikit-learn
+kaggle
+mlflow
+feast
+pyarrow
+flask
+requests
+gunicorn
+prometheus-client

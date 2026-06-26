@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: employee-attrition-dashboards
+    orgId: 1
+    folder: Employee Attrition
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

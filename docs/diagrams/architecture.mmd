@@ -1,0 +1,84 @@
+flowchart TD
+    A[Employee Attrition Dataset<br/>data-source/employee_attrition_clean.csv]
+
+    subgraph Training["Training Workflow"]
+        B[DataIngestion<br/>src/components/data_ingestion.py]
+        C[DataTransformation<br/>src/components/data_transformation.py]
+        D[Feature Store Integration<br/>Feast local repo]
+        E[ModelTrainer<br/>src/components/model_trainer.py]
+        F[Training Pipeline<br/>src/pipelines/training_pipeline.py]
+        G[CLI Entrypoint<br/>main.py train]
+    end
+
+    subgraph Artifacts["Generated Artifacts"]
+        H[Train/Test CSV<br/>artifacts/data_ingestion]
+        I[Preprocessor<br/>artifacts/data_transformation/preprocessor.pkl]
+        J[Model<br/>artifacts/model_trainer/model.pkl]
+        K[MLflow Runs<br/>mlruns]
+        L[Feature Repo Metadata<br/>feature_repo]
+        M[Logs<br/>logs]
+    end
+
+    subgraph Serving["Serving and UI"]
+        N[Flask App<br/>app.py]
+        O[PredictionPipeline<br/>src/pipelines/prediction_pipeline.py]
+        P[CustomData Schema<br/>Prediction input mapping]
+        Q[HTML UI<br/>templates/index.html]
+        R[REST Endpoints<br/>/, /predict, /health, /metrics]
+    end
+
+    subgraph Monitoring["Observability"]
+        S[Prometheus Metrics<br/>prometheus_client in app.py]
+        T[Prometheus Server<br/>monitoring/prometheus/prometheus.yml]
+        U[Grafana Dashboards<br/>monitoring/grafana]
+        V[MLflow UI<br/>Experiment tracking]
+    end
+
+    subgraph Runtime["Container and Infra"]
+        W[Docker Compose<br/>docker-compose.yaml]
+        X[Production Compose<br/>docker-compose.prod.yaml]
+        Y[Pulumi AWS Stack<br/>infrastructure]
+        Z[AWS App Runner + ECR<br/>deployment target]
+    end
+
+    A --> B
+    G --> F
+    F --> B
+    F --> C
+    F --> E
+    B --> H
+    B --> C
+    C --> I
+    C --> D
+    D --> L
+    C --> E
+    E --> J
+    E --> K
+    B --> M
+    C --> M
+    E --> M
+
+    Q --> N
+    N --> R
+    N --> P
+    P --> O
+    O --> I
+    O --> J
+    O --> N
+    N --> M
+
+    N --> S
+    S --> T
+    T --> U
+    E --> V
+    K --> V
+
+    W --> N
+    W --> T
+    W --> U
+    W --> V
+    X --> N
+    X --> T
+    X --> U
+    X --> V
+    Y --> Z

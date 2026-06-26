@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.ruff_cache/
+.pycache_local/
+.vscode/
+.DS_Store
+logs/
+mlruns/
+EDA.ipynb
+attire.zip
+infrastructure/.venv/

@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.production
+infrastructure/.env
+artifacts/
+mlruns/
+logs/
+feature_repo/data/
+feature_repo/feature_views_metadata.json
+__pycache__/
+*/__pycache__/
+.venv/
+.ruff_cache/
+.pycache_local/
+.vscode/
+.DS_Store

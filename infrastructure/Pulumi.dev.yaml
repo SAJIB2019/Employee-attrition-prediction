@@ -1,0 +1,6 @@
+config:
+  aws:region: ap-south-1
+  employee-attrition-infra:serviceName: employee-attrition-app
+  employee-attrition-infra:appImageTag: latest
+  employee-attrition-infra:cpu: "1024"
+  employee-attrition-infra:memory: "2048"

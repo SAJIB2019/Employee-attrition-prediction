@@ -1,0 +1,60 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: employee-attrition-app:prod
+    command: ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "app:app"]
+    ports:
+      - "${APP_PORT}:5000"
+    environment:
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
+      MLFLOW_ALLOW_FILE_STORE: ${MLFLOW_ALLOW_FILE_STORE}
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./feature_repo:/app/feature_repo
+      - ./mlruns:/app/mlruns
+      - ./logs:/app/logs
+      - ./templates:/app/templates
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: employee-attrition-app:prod
+    command: ["mlflow", "ui", "--host", "0.0.0.0", "--port", "5002", "--backend-store-uri", "/app/mlruns"]
+    environment:
+      MLFLOW_ALLOW_FILE_STORE: ${MLFLOW_ALLOW_FILE_STORE}
+    ports:
+      - "${MLFLOW_PORT}:5002"
+    volumes:
+      - ./mlruns:/app/mlruns
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "${PROMETHEUS_PORT}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.4
+    ports:
+      - "${GRAFANA_PORT}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards/json:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
